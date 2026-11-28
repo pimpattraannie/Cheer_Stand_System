@@ -230,7 +230,7 @@
           seat.textContent = `แถว ${result.student.standRow} • ที่นั่ง ${result.student.standSeat}`;
           desc.textContent = `เช็คชื่อสำเร็จเวลา ${result.student.scannedAt}`;
 
-          // อัปเดตตารางหน้าร้านทันที
+          // อัปเดตตารางทันที
           const localItem = roster.find(s => s.barcodeId.toLowerCase() === code.toLowerCase());
           if (localItem) {
             localItem.status = 'มาแล้ว';
