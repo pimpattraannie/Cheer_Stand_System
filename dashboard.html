@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แสตนด์เชียร์แดชบอร์ด (Visual 5x25 Stand Grid)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --present-bg: #15803d;
+      --present-border: #4ade80;
+      --absent-bg: rgba(239, 68, 68, 0.15);
+      --absent-border: #ef4444;
+      --empty-bg: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text-main); padding: 16px; min-height: 100vh; }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .title-group h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; }
+    .title-group p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+    .kpi-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 4px; }
+    .kpi-val.present { color: #4ade80; }
+    .kpi-val.absent { color: #f87171; }
+    .kpi-val.rate { color: #60a5fa; }
+
+    /* Visual Stand Grid Container */
+    .grid-container {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .grid-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .legend { display: flex; gap: 14px; font-size: 0.8rem; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-box { width: 14px; height: 14px; border-radius: 4px; }
+
+    /* The 5x25 Stand Grid */
+    .stand-grid {
+      display: grid;
+      grid-template-columns: 80px repeat(25, minmax(44px, 1fr));
+      gap: 5px;
+      min-width: 1200px;
+    }
+
+    .col-header {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 6px;
+    }
+
+    .row-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #cbd5e1;
+    }
+
+    .seat-cell {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+      position: relative;
+      padding: 2px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .seat-cell:hover {
+      transform: scale(1.08);
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    .seat-cell.present {
+      background: var(--present-bg);
+      border: 1.5px solid var(--present-border);
+      color: #ffffff;
+    }
+
+    .seat-cell.absent {
+      background: var(--absent-bg);
+      border: 1.5px dashed var(--absent-border);
+      color: #fca5a5;
+    }
+
+    .seat-cell.empty {
+      background: var(--empty-bg);
+      border: 1px solid #475569;
+      color: #64748b;
+    }
+
+    .seat-num { font-size: 0.65rem; opacity: 0.8; }
+    .seat-name {
+      font-size: 0.65rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 40px;
+    }
+
+    /* Modal Details */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .btn-close { background: none; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; }
+
+    /* Breakdown Tables */
+    .tables-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .info-card {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .info-card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; padding: 8px 10px; border-bottom: 1px solid #334155; color: var(--text-muted); }
+    td { padding: 8px 10px; border-bottom: 1px solid #1e293b; }
+    tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+  <!-- แถบหัวเรื่อง -->
+  <div class="header-bar">
+    <div class="title-group">
+      <h1>แดชบอร์ดผังแสตนด์เชียร์ (Visual 5x25)</h1>
+      <p>ผังจำลองตำแหน่งที่นั่ง 125 คน (แถว A บนสุด ถึง แถว E ล่างสุด)</p>
+    </div>
+    <div class="live-badge">
+      <div class="pulse-dot"></div>
+      <span id="sync-status">ซิงค์อัตโนมัติ (ทุก 5 วินาที)</span>
+    </div>
+  </div>
+
+  <!-- การ์ดสรุปยอดผู้เข้าประจำที่ -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-val" id="kpi-total">0</div>
+      <div class="kpi-label">จำนวนที่นั่งทั้งหมด</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val present" id="kpi-present">0</div>
+      <div class="kpi-label">ขึ้นแสตนด์แล้ว</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val absent" id="kpi-absent">0</div>
+      <div class="kpi-label">ที่นั่งว่าง / ยังไม่มา (ขาด)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val rate" id="kpi-rate">0%</div>
+      <div class="kpi-label">เปอร์เซ็นต์ความพร้อม</div>
+    </div>
+  </div>
+
+  <!-- ผังแสตนด์เชียร์ 5x25 -->
+  <div class="grid-container">
+    <div class="grid-title">
+      <span>ผังที่นั่งบนแสตนด์เชียร์</span>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-box" style="background:#15803d; border:1px solid #4ade80;"></div>
+          <span>มาแล้ว</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box" style="background:rgba(239, 68, 68, 0.2); border:1px dashed #ef4444;"></div>
+          <span>ขาด (ที่นั่งแหว่ง)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stand-grid" id="stand-grid">
+      <!-- Grid Cells จะถูกสร้างด้วย JavaScript -->
+    </div>
+  </div>
+
+  <!-- สรุปรายห้อง และรายชื่อคนขาด -->
+  <div class="tables-row">
+    <!-- ตารางสรุปรายห้อง -->
+    <div class="info-card">
+      <h2>สรุปยอดแยกตามห้องเรียน</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ห้อง</th>
+            <th style="text-align:center;">ทั้งหมด</th>
+            <th style="text-align:center;">มาแล้ว</th>
+            <th style="text-align:center;">ขาด</th>
+          </tr>
+        </thead>
+        <tbody id="room-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- รายชื่อคนที่ยังไม่มาเพื่อโทรตาม -->
+    <div class="info-card">
+      <h2>รายชื่อคนที่ยังไม่มา (โทรตามตัว / เตรียมตัวสำรอง)</h2>
+      <div style="max-height: 250px; overflow-y: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ชื่อ</th>
+              <th>ห้อง</th>
+              <th>พิกัดที่นั่ง</th>
+            </tr>
+          </thead>
+          <tbody id="absent-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal แสดงรายละเอียดเมื่อคลิกที่นั่ง -->
+  <div id="seat-modal" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="modal-title" style="font-size:1.1rem; font-weight:800;">พิกัดที่นั่ง</h3>
+        <button class="btn-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div id="modal-content" style="font-size:0.9rem; line-height:1.6; color:#cbd5e1;"></div>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // ใส่ Web App URL ที่ได้จากการ Deploy Apps Script ตรงนี้
+    // -------------------------------------------------------------
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyYramTqjZn3DzQKtbf2BFfsl8KXVXWVeaSkWJ8katYZEwbEHlnuQMdOsnh2lhAvBwFnQ/exec";
+
+    const ROWS = ['A', 'B', 'C', 'D', 'E']; // แถว A บนสุด ถึง แถว E ล่างสุด
+    const SEATS = 25; // 25 คอลัมน์ที่นั่ง
+
+    let students = [];
+
+    async function fetchDashboardData() {
+      try {
+        const res = await fetch(GAS_API_URL);
+        const json = await res.json();
+        if (json.status === 'success' && json.data) {
+          students = json.data;
+          renderAll();
+          document.getElementById('sync-status').textContent = `ซิงค์ล่าสุด: ${new Date().toLocaleTimeString('th-TH')}`;
+        }
+      } catch (err) {
+        console.error("Dashboard Sync Error:", err);
+        document.getElementById('sync-status').textContent = "เชื่อมต่อล้มเหลว (กำลังลองใหม่...)";
+      }
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderStandGrid();
+      renderRoomBreakdown();
+      renderAbsentList();
+    }
+
+    function renderKPIs() {
+      const total = students.length;
+      const present = students.filter(s => s.status === 'มาแล้ว').length;
+      const absent = total - present;
+      const rate = total > 0 ? ((present / total) * 100).toFixed(1) : 0;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-present').textContent = present;
+      document.getElementById('kpi-absent').textContent = absent;
+      document.getElementById('kpi-rate').textContent = `${rate}%`;
+    }
+
+    function renderStandGrid() {
+      const grid = document.getElementById('stand-grid');
+      grid.innerHTML = "";
+
+      // 1. หัวตารางเลขคอลัมน์ (1 ถึง 25)
+      grid.appendChild(document.createElement('div')); // มุมบนซ้ายว่าง
+      for (let c = 1; c <= SEATS; c++) {
+        const colHeader = document.createElement('div');
+        colHeader.className = 'col-header';
+        colHeader.textContent = c;
+        grid.appendChild(colHeader);
+      }
+
+      // 2. แถว A ถึง E (บนลงล่าง)
+      ROWS.forEach(r => {
+        const rowLabel = document.createElement('div');
+        rowLabel.className = 'row-label';
+        rowLabel.textContent = `แถว ${r}`;
+        grid.appendChild(rowLabel);
+
+        for (let c = 1; c <= SEATS; c++) {
+          const student = students.find(s => s.standRow === r && parseInt(s.standSeat) === c);
+          const cell = document.createElement('div');
+
+          if (!student) {
+            cell.className = 'seat-cell empty';
+            cell.innerHTML = `<span class="seat-num">${r}${c}</span>`;
+          } else {
+            const isPresent = student.status === 'มาแล้ว';
+            cell.className = `seat-cell ${isPresent ? 'present' : 'absent'}`;
+            cell.innerHTML = `
+              <span class="seat-num">${c}</span>
+              <span class="seat-name">${student.name.split(' ')[0]}</span>
+            `;
+            cell.onclick = () => showModal(student);
+          }
+
+          grid.appendChild(cell);
+        }
+      });
+    }
+
+    function renderRoomBreakdown() {
+      const tbody = document.getElementById('room-tbody');
+      tbody.innerHTML = "";
+
+      const roomMap = {};
+      students.forEach(s => {
+        const r = s.room || 'ไม่ระบุ';
+        if (!roomMap[r]) roomMap[r] = { total: 0, present: 0 };
+        roomMap[r].total++;
+        if (s.status === 'มาแล้ว') roomMap[r].present++;
+      });
+
+      Object.keys(roomMap).sort().forEach(room => {
+        const data = roomMap[room];
+        const absent = data.total - data.present;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>ห้อง ${room}</strong></td>
+          <td style="text-align:center;">${data.total}</td>
+          <td style="text-align:center; color:#4ade80; font-weight:700;">${data.present}</td>
+          <td style="text-align:center; color:#f87171; font-weight:700;">${absent}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAbsentList() {
+      const tbody = document.getElementById('absent-tbody');
+      tbody.innerHTML = "";
+
+      const absentList = students.filter(s => s.status !== 'มาแล้ว');
+      if (absentList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#4ade80;padding:12px;">🎉 ทุกคนขึ้นแสตนด์ครบแล้ว!</td></tr>`;
+        return;
+      }
+
+      absentList.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${s.name}</strong> (เลขที่ ${s.studentId})</td>
+          <td>ห้อง ${s.room}</td>
+          <td><span style="color:#f87171;font-weight:700;">แถว ${s.standRow} ที่นั่ง ${s.standSeat}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function showModal(s) {
+      const modal = document.getElementById('seat-modal');
+      const title = document.getElementById('modal-title');
+      const content = document.getElementById('modal-content');
+
+      const isPresent = s.status === 'มาแล้ว';
+      title.textContent = `พิกัด: แถว ${s.standRow} • ที่นั่ง ${s.standSeat}`;
+      content.innerHTML = `
+        <p style="font-size:1.1rem; font-weight:700; color:#f8fafc; margin-bottom:6px;">${s.name}</p>
+        <p><strong>ห้องเรียน:</strong> ${s.room} | <strong>เลขที่:</strong> ${s.studentId}</p>
+        <p><strong>รหัสประจำตัว:</strong> <code style="background:#0f172a; padding:2px 6px; border-radius:4px;">${s.barcodeId}</code></p>
+        <div style="margin-top:12px; padding:10px; border-radius:8px; background:${isPresent ? '#14532d' : '#7f1d1d'}; text-align:center; font-weight:700;">
+          สถานะ: ${isPresent ? `✅ มาแล้ว (เวลา ${s.scannedAt || '-'})` : '❌ ยังไม่มา (ขาด)'}
+        </div>
+      `;
+      modal.style.display = 'flex';
+    }
+
+    function closeModal(e) {
+      document.getElementById('seat-modal').style.display = 'none';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchDashboardData();
+      setInterval(fetchDashboardData, 5000); // อัปเดตข้อมูลอัตโนมัติทุกๆ 5 วินาที
+    });
+  </script>
+</body>
+</html>
