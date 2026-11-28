@@ -18,7 +18,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
-    
+
     header { background: #1e293b; color: white; padding: 16px; text-align: center; }
     header h1 { font-size: 1.25rem; font-weight: 700; }
     header p { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
@@ -36,11 +36,11 @@
     /* Scanner Viewport */
     .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.06); margin-bottom: 16px; }
     #reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; min-height: 220px; }
-    
+
     .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 12px; border-radius: 8px; border: none; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
     .btn-primary { background: var(--primary); color: white; }
     .btn-secondary { background: #e2e8f0; color: #334155; margin-top: 8px; }
-    
+
     .manual-input-box { display: flex; gap: 8px; margin-top: 12px; }
     .manual-input-box input { flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
     .manual-input-box button { width: auto; padding: 0 16px; }
@@ -53,6 +53,7 @@
     .result-card.err { background: #fee2e2; border: 1px solid #fca5a5; color: #7f1d1d; }
 
     .seat-badge { display: inline-block; background: white; padding: 6px 14px; border-radius: 20px; font-size: 1.15rem; font-weight: 700; margin: 8px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .room-badge { display: inline-block; background: rgba(0, 0, 0, 0.08); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; margin-left: 6px; }
 
     /* Roster Search / Absent List */
     .roster-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -99,9 +100,9 @@
     <div class="card">
       <div id="reader"></div>
       <button id="btn-camera" class="btn btn-primary" style="margin-top:12px;">เปิดกล้องสแกน</button>
-      
+
       <form id="manual-form" class="manual-input-box">
-        <input type="text" id="manual-input" placeholder="หรือพิมพ์รหัสน้อง (เช่น ST001)...">
+        <input type="text" id="manual-input" placeholder="หรือพิมพ์รหัสน้อง (เช่น 29)...">
         <button type="submit" class="btn btn-secondary">บันทึก</button>
       </form>
     </div>
@@ -112,7 +113,7 @@
         <h2 style="font-size:1rem; font-weight:700;">ตรวจสอบรายชื่อและคนขาด</h2>
         <button id="btn-sync" class="btn btn-secondary" style="width:auto; padding:4px 10px; font-size:0.8rem; margin:0;">รีเฟรชข้อมูล</button>
       </div>
-      <input type="search" id="search-input" class="search-input" placeholder="ค้นหาชื่อ, รหัส หรือที่นั่ง...">
+      <input type="search" id="search-input" class="search-input" placeholder="ค้นหาชื่อ, รหัส, ห้อง หรือที่นั่ง...">
       <div class="roster-list" id="roster-list">
         <div style="text-align:center; color:var(--muted); padding:20px;">กำลังโหลดข้อมูล...</div>
       </div>
@@ -123,7 +124,7 @@
     // ************************************************************
     // ใส่ Web App URL ของคุณที่ได้จากการ Deploy Google Apps Script
     // ************************************************************
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwZX5bfK7BRA0wYlvwkwM2aVDfJPUr0WCgBiZkd_dqGgKl3TckHwBuKvV8AnzM71uNhrg/exec";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxxxxxxx/exec";
 
     let roster = [];
     let html5QrCode = null;
@@ -172,7 +173,7 @@
       let presentCount = 0;
       const filtered = roster.filter(s => {
         if (s.status === 'มาแล้ว') presentCount++;
-        const matchText = (s.id + " " + s.name + " " + s.standRow + " " + s.standSeat).toLowerCase();
+        const matchText = (s.id + " " + s.name + " " + s.room + " " + s.standRow + " " + s.standSeat).toLowerCase();
         return !q || matchText.includes(q);
       });
 
@@ -191,8 +192,10 @@
         const isOk = s.status === 'มาแล้ว';
         item.innerHTML = `
           <div>
-            <strong>${s.name}</strong> <span style="color:#64748b;font-size:0.8rem;">(${s.id})</span>
-            <div style="font-size:0.8rem;color:#475569;">แถว ${s.standRow} • ที่นั่ง ${s.standSeat}</div>
+            <strong>${s.name}</strong> 
+            <span style="color:#64748b;font-size:0.8rem;">(ID: ${s.id})</span>
+            ${s.room ? `<span class="room-badge">ห้อง ${s.room}</span>` : ''}
+            <div style="font-size:0.8rem;color:#475569;margin-top:2px;">แถว ${s.standRow} • ที่นั่ง ${s.standSeat}</div>
           </div>
           <div>
             <span class="badge ${isOk ? 'badge-ok' : 'badge-absent'}">${isOk ? 'มาแล้ว' : 'ขาด'}</span>
@@ -205,7 +208,7 @@
     // ส่งข้อมูลสแกนไปบันทึก
     async function handleCheckIn(id) {
       if (!id) return;
-      
+
       const resultBox = document.getElementById('result-box');
       const title = document.getElementById('result-title');
       const seat = document.getElementById('result-seat');
@@ -227,7 +230,7 @@
         if (result.status === 'success') {
           playBeep(true);
           resultBox.className = 'result-card ok';
-          title.textContent = `✅ ${result.student.name} (${result.student.id})`;
+          title.innerHTML = `✅ ${result.student.name} (ID: ${result.student.id}) ${result.student.room ? `<span class="room-badge">ห้อง ${result.student.room}</span>` : ''}`;
           seat.textContent = `แถว ${result.student.standRow} • ที่นั่ง ${result.student.standSeat}`;
           desc.textContent = `เช็คชื่อสำเร็จเวลา ${result.student.scannedAt}`;
 
@@ -240,9 +243,9 @@
         } else if (result.status === 'duplicate') {
           playBeep(false);
           resultBox.className = 'result-card dup';
-          title.textContent = `⚠️ น้องคนนี้เช็คชื่อไปแล้ว!`;
+          title.innerHTML = `⚠️ น้องคนนี้เช็คชื่อไปแล้ว!`;
           seat.textContent = `แถว ${result.student.standRow} • ที่นั่ง ${result.student.standSeat}`;
-          desc.textContent = `${result.student.name} (${result.student.id}) เข้าแสตนด์แล้ว`;
+          desc.textContent = `${result.student.name} (ห้อง ${result.student.room}) เข้าแสตนด์แล้ว`;
         } else {
           playBeep(false);
           resultBox.className = 'result-card err';
@@ -307,3 +310,4 @@
   </script>
 </body>
 </html>
+
