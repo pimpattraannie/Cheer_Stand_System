@@ -7,60 +7,61 @@
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
-      --primary: #2563eb;
-      --success: #16a34a;
-      --warning: #d97706;
-      --danger: #dc2626;
-      --bg: #f1f5f9;
+      --primary: #1d4ed8;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
+      --border: #e2e8f0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
 
-    header { background: #1e293b; color: white; padding: 16px; text-align: center; }
-    header h1 { font-size: 1.25rem; font-weight: 700; }
-    header p { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+    header { background: #0f172a; color: white; padding: 18px 16px; text-align: center; }
+    header h1 { font-size: 1.2rem; font-weight: 700; }
+    header p { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
 
-    .container { max-width: 640px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 600px; margin: 0 auto; padding: 16px; }
 
-    /* Summary Bar */
+    /* Summary KPI */
     .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-    .stat-box { background: var(--card); border-radius: 10px; padding: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .stat-num { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-num { font-size: 1.5rem; font-weight: 700; }
     .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; font-weight: 600; }
     .stat-present { color: var(--success); }
     .stat-absent { color: var(--danger); }
 
-    /* Scanner Viewport */
-    .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    /* Scanner Card */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     #reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; min-height: 220px; }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 12px; border-radius: 8px; border: none; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 12px; border-radius: 8px; border: none; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
     .btn-primary { background: var(--primary); color: white; }
-    .btn-secondary { background: #e2e8f0; color: #334155; margin-top: 8px; }
+    .btn-secondary { background: #f1f5f9; color: #334155; border: 1px solid var(--border); margin-top: 8px; }
 
-    .manual-input-box { display: flex; gap: 8px; margin-top: 12px; }
-    .manual-input-box input { flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
-    .manual-input-box button { width: auto; padding: 0 16px; }
+    .manual-box { display: flex; gap: 8px; margin-top: 12px; }
+    .manual-box input { flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; }
+    .manual-box button { width: auto; padding: 0 16px; margin: 0; }
 
-    /* Result Card */
+    /* Result Feedback Card */
     .result-card { border-radius: 10px; padding: 16px; text-align: center; display: none; margin-bottom: 16px; animation: popIn 0.2s ease-out; }
-    @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes popIn { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     .result-card.ok { background: #dcfce7; border: 1px solid #86efac; color: #14532d; }
     .result-card.dup { background: #fef3c7; border: 1px solid #fcd34d; color: #78350f; }
     .result-card.err { background: #fee2e2; border: 1px solid #fca5a5; color: #7f1d1d; }
 
-    .seat-badge { display: inline-block; background: white; padding: 6px 14px; border-radius: 20px; font-size: 1.15rem; font-weight: 700; margin: 8px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
-    .room-badge { display: inline-block; background: rgba(0, 0, 0, 0.08); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; margin-left: 6px; }
+    .seat-badge { display: inline-block; background: white; padding: 8px 16px; border-radius: 20px; font-size: 1.25rem; font-weight: 800; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .code-tag { font-family: monospace; font-size: 0.8rem; background: rgba(0,0,0,0.07); padding: 2px 6px; border-radius: 4px; }
 
-    /* Roster Search / Absent List */
+    /* Roster Search & Filter */
     .roster-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .search-input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 12px; font-size: 0.9rem; }
-    .roster-list { max-height: 320px; overflow-y: auto; }
-    .roster-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
-    .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+    .search-input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 12px; font-size: 0.9rem; }
+    .roster-list { max-height: 350px; overflow-y: auto; }
+    .roster-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 8px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+    .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
     .badge-ok { background: #dcfce7; color: var(--success); }
     .badge-absent { background: #fee2e2; color: var(--danger); }
   </style>
@@ -68,12 +69,12 @@
 <body>
 
   <header>
-    <h1>ระบบเช็คชื่อขึ้นแสตนด์เชียร์</h1>
-    <p>สแกน Barcode / QR ป้ายคล้องคอเพื่อบันทึกตำแหน่งที่นั่ง</p>
+    <h1>ระบบสแกนเช็คชื่อขึ้นแสตนด์เชียร์</h1>
+    <p>สแกน Barcode/QR เพื่อลงทะเบียนตำแหน่งที่นั่ง</p>
   </header>
 
   <div class="container">
-    <!-- สถิติสรุป -->
+    <!-- แถบสรุปยอด -->
     <div class="stats-bar">
       <div class="stat-box">
         <div class="stat-num" id="stat-total">0</div>
@@ -89,50 +90,49 @@
       </div>
     </div>
 
-    <!-- ผลการสแกนล่าสุด -->
+    <!-- บัตรแจ้งผลการสแกน -->
     <div id="result-box" class="result-card">
       <div id="result-title" style="font-weight:700; font-size:1.1rem;"></div>
       <div id="result-seat" class="seat-badge"></div>
       <div id="result-desc" style="font-size:0.85rem;"></div>
     </div>
 
-    <!-- กล้องสแกน -->
+    <!-- กล่องสแกนเนอร์ -->
     <div class="card">
       <div id="reader"></div>
       <button id="btn-camera" class="btn btn-primary" style="margin-top:12px;">เปิดกล้องสแกน</button>
 
-      <form id="manual-form" class="manual-input-box">
-        <input type="text" id="manual-input" placeholder="หรือพิมพ์รหัสน้อง (เช่น 29)...">
-        <button type="submit" class="btn btn-secondary">บันทึก</button>
+      <form id="manual-form" class="manual-box">
+        <input type="text" id="manual-input" placeholder="หรือพิมพ์รหัส (เช่น 29-353-A-1)...">
+        <button type="submit" class="btn btn-secondary">เช็คชื่อ</button>
       </form>
     </div>
 
-    <!-- รายชื่อและค้นหาคนขาด -->
+    <!-- ตารางค้นหาคนขาด -->
     <div class="card">
       <div class="roster-header">
-        <h2 style="font-size:1rem; font-weight:700;">ตรวจสอบรายชื่อและคนขาด</h2>
-        <button id="btn-sync" class="btn btn-secondary" style="width:auto; padding:4px 10px; font-size:0.8rem; margin:0;">รีเฟรชข้อมูล</button>
+        <h2 style="font-size:0.95rem; font-weight:700;">รายชื่อและสถานะขึ้นแสตนด์</h2>
+        <button id="btn-sync" class="btn btn-secondary" style="width:auto; padding:4px 10px; font-size:0.75rem; margin:0;">รีเฟรชข้อมูล</button>
       </div>
-      <input type="search" id="search-input" class="search-input" placeholder="ค้นหาชื่อ, รหัส, ห้อง หรือที่นั่ง...">
+      <input type="search" id="search-input" class="search-input" placeholder="พิมพ์ชื่อ, ห้อง เช่น 353 หรือรหัส...">
       <div class="roster-list" id="roster-list">
-        <div style="text-align:center; color:var(--muted); padding:20px;">กำลังโหลดข้อมูล...</div>
+        <div style="text-align:center; color:var(--muted); padding:20px;">กำลังโหลดรายชื่อ...</div>
       </div>
     </div>
   </div>
 
   <script>
-    // ************************************************************
-    // ใส่ Web App URL ของคุณที่ได้จากการ Deploy Google Apps Script
-    // ************************************************************
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxxxxxxx/exec";
+    // -------------------------------------------------------------
+    // นำ Web App URL ที่ได้จาก Google Apps Script มาใส่ตรงนี้
+    // -------------------------------------------------------------
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwZX5bfK7BRA0wYlvwkwM2aVDfJPUr0WCgBiZkd_dqGgKl3TckHwBuKvV8AnzM71uNhrg/exec";
 
     let roster = [];
     let html5QrCode = null;
     let isCameraRunning = false;
-    let lastScannedCode = "";
-    let lastScanTime = 0;
+    let lastCode = "";
+    let lastTime = 0;
 
-    // Web Audio API เสียงแจ้งเตือน
     function playBeep(success) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -140,14 +140,13 @@
         const gain = ctx.createGain();
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.frequency.value = success ? 880 : 300;
-        gain.gain.value = 0.1;
+        osc.frequency.value = success ? 880 : 250;
+        gain.gain.value = 0.12;
         osc.start();
         osc.stop(ctx.currentTime + (success ? 0.15 : 0.3));
       } catch (e) {}
     }
 
-    // โหลดข้อมูลทั้งหมดจาก Google Sheets
     async function loadData() {
       try {
         document.getElementById('btn-sync').textContent = "กำลังโหลด...";
@@ -158,13 +157,12 @@
           renderRoster();
         }
       } catch (err) {
-        console.error("Fetch error:", err);
+        console.error("โหลดข้อมูลไม่สำเร็จ:", err);
       } finally {
         document.getElementById('btn-sync').textContent = "รีเฟรชข้อมูล";
       }
     }
 
-    // อัปเดตตารางและยอดตัวเลข
     function renderRoster() {
       const q = document.getElementById('search-input').value.toLowerCase().trim();
       const list = document.getElementById('roster-list');
@@ -173,8 +171,8 @@
       let presentCount = 0;
       const filtered = roster.filter(s => {
         if (s.status === 'มาแล้ว') presentCount++;
-        const matchText = (s.id + " " + s.name + " " + s.room + " " + s.standRow + " " + s.standSeat).toLowerCase();
-        return !q || matchText.includes(q);
+        const searchable = `${s.name} ${s.studentId} ${s.room} ${s.standRow} ${s.standSeat} ${s.barcodeId}`.toLowerCase();
+        return !q || searchable.includes(q);
       });
 
       document.getElementById('stat-total').textContent = roster.length;
@@ -193,9 +191,11 @@
         item.innerHTML = `
           <div>
             <strong>${s.name}</strong> 
-            <span style="color:#64748b;font-size:0.8rem;">(ID: ${s.id})</span>
-            ${s.room ? `<span class="room-badge">ห้อง ${s.room}</span>` : ''}
-            <div style="font-size:0.8rem;color:#475569;margin-top:2px;">แถว ${s.standRow} • ที่นั่ง ${s.standSeat}</div>
+            <span style="color:#64748b;font-size:0.8rem;">(เลขที่ ${s.studentId} • ห้อง ${s.room})</span>
+            <div style="font-size:0.8rem;color:#475569;margin-top:2px;">
+              แถว <strong>${s.standRow}</strong> ที่นั่ง <strong>${s.standSeat}</strong> 
+              • <span class="code-tag">${s.barcodeId}</span>
+            </div>
           </div>
           <div>
             <span class="badge ${isOk ? 'badge-ok' : 'badge-absent'}">${isOk ? 'มาแล้ว' : 'ขาด'}</span>
@@ -205,23 +205,19 @@
       });
     }
 
-    // ส่งข้อมูลสแกนไปบันทึก
-    async function handleCheckIn(id) {
-      if (!id) return;
+    async function handleCheckIn(code) {
+      if (!code) return;
 
       const resultBox = document.getElementById('result-box');
       const title = document.getElementById('result-title');
       const seat = document.getElementById('result-seat');
       const desc = document.getElementById('result-desc');
 
-      // ตรวจสอบใน Local Cache ล่วงหน้าเพื่อความเร็ว
-      const localStudent = roster.find(s => s.id.toLowerCase() === id.toLowerCase());
-
       try {
         const res = await fetch(GAS_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ id: id })
+          body: JSON.stringify({ id: code })
         });
         const result = await res.json();
 
@@ -230,35 +226,36 @@
         if (result.status === 'success') {
           playBeep(true);
           resultBox.className = 'result-card ok';
-          title.innerHTML = `✅ ${result.student.name} (ID: ${result.student.id}) ${result.student.room ? `<span class="room-badge">ห้อง ${result.student.room}</span>` : ''}`;
+          title.innerHTML = `✅ ${result.student.name} (ห้อง ${result.student.room} เลขที่ ${result.student.studentId})`;
           seat.textContent = `แถว ${result.student.standRow} • ที่นั่ง ${result.student.standSeat}`;
           desc.textContent = `เช็คชื่อสำเร็จเวลา ${result.student.scannedAt}`;
 
-          // อัปเดตในเครื่องทันที
-          if (localStudent) {
-            localStudent.status = 'มาแล้ว';
-            localStudent.scannedAt = result.student.scannedAt;
+          // อัปเดตตารางหน้าร้านทันที
+          const localItem = roster.find(s => s.barcodeId.toLowerCase() === code.toLowerCase());
+          if (localItem) {
+            localItem.status = 'มาแล้ว';
+            localItem.scannedAt = result.student.scannedAt;
             renderRoster();
           }
         } else if (result.status === 'duplicate') {
           playBeep(false);
           resultBox.className = 'result-card dup';
-          title.innerHTML = `⚠️ น้องคนนี้เช็คชื่อไปแล้ว!`;
+          title.innerHTML = `⚠️ น้องเช็คชื่อไปแล้ว!`;
           seat.textContent = `แถว ${result.student.standRow} • ที่นั่ง ${result.student.standSeat}`;
-          desc.textContent = `${result.student.name} (ห้อง ${result.student.room}) เข้าแสตนด์แล้ว`;
+          desc.textContent = `${result.student.name} (ห้อง ${result.student.room}) เข้าประจำที่แล้ว`;
         } else {
           playBeep(false);
           resultBox.className = 'result-card err';
-          title.textContent = `❌ ไม่พบรหัส: ${id}`;
+          title.textContent = `❌ ไม่พบข้อมูลรหัสนี้`;
           seat.textContent = `-`;
-          desc.textContent = `ไม่มีข้อมูลในระบบ กรุณาตรวจสอบป้าย`;
+          desc.textContent = `รหัส "${code}" ไม่มีอยู่ในรายชื่อ`;
         }
       } catch (err) {
         console.error(err);
       }
     }
 
-    // เริ่มต้นระบบกล้อง
+    // จัดการกล้องถ่ายรูปสแกน QR
     const camBtn = document.getElementById('btn-camera');
     camBtn.addEventListener('click', () => {
       if (isCameraRunning) {
@@ -275,9 +272,9 @@
           { fps: 10, qrbox: { width: 250, height: 250 } },
           (decodedText) => {
             const now = Date.now();
-            if (decodedText === lastScannedCode && (now - lastScanTime < 2500)) return;
-            lastScannedCode = decodedText;
-            lastScanTime = now;
+            if (decodedText === lastCode && (now - lastTime < 2500)) return;
+            lastCode = decodedText;
+            lastTime = now;
             handleCheckIn(decodedText);
           },
           () => {}
@@ -286,12 +283,11 @@
           camBtn.textContent = "ปิดกล้อง";
           camBtn.className = "btn btn-secondary";
         }).catch(err => {
-          alert("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตสิทธิ์การใช้กล้อง");
+          alert("ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบการอนุญาตสิทธิ์ของกล้องบนเบราว์เซอร์");
         });
       }
     });
 
-    // ค้นหาและกรอกแบบ Manual
     document.getElementById('manual-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('manual-input');
@@ -305,9 +301,7 @@
     document.getElementById('search-input').addEventListener('input', renderRoster);
     document.getElementById('btn-sync').addEventListener('click', loadData);
 
-    // เริ่มโหลดข้อมูลทันทีเมื่อเปิดเว็บ
     window.addEventListener('DOMContentLoaded', loadData);
   </script>
 </body>
 </html>
-
