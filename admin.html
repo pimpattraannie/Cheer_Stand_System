@@ -2,79 +2,183 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>พิมพ์ป้ายคล้องคอขึ้นแสตนด์เชียร์ (A4 Badge Printer)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>แอดมินจัดการแสตนด์เชียร์ (Mobile Admin)</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; padding: 20px; }
-    .no-print-bar { max-width: 800px; margin: 0 auto 20px auto; background: #ffffff; padding: 16px 20px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .btn-print { background: #1d4ed8; color: #ffffff; border: none; padding: 12px 24px; font-size: 15px; font-weight: 700; border-radius: 8px; cursor: pointer; }
-    .btn-print:hover { background: #1e40af; }
-    .a4-page { width: 210mm; min-height: 297mm; padding: 10mm; margin: 0 auto 20px auto; background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8mm; page-break-after: always; }
-    .badge-card { border: 1.5px dashed #94a3b8; border-radius: 10px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; background: #ffffff; }
-    .badge-festival { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 0.5px; }
-    .badge-name { font-size: 17px; font-weight: 800; color: #0f172a; margin: 4px 0 2px 0; line-height: 1.2; }
-    .badge-meta { font-size: 13px; color: #334155; font-weight: 600; }
-    .badge-qr { margin: 6px 0; width: 125px; height: 125px; }
-    .badge-qr img { width: 100%; height: 100%; display: block; }
-    .badge-seat { background: #eff6ff; color: #1d4ed8; padding: 4px 14px; border-radius: 20px; font-size: 15px; font-weight: 800; border: 1px solid #bfdbfe; }
-    .badge-code { font-size: 10px; color: #94a3b8; font-family: monospace; margin-top: 4px; }
-    @media print {
-      body { background: transparent; padding: 0; }
-      .no-print-bar { display: none !important; }
-      .a4-page { margin: 0; box-shadow: none; width: 100%; height: 100%; page-break-after: always; }
-      @page { size: A4 portrait; margin: 8mm; }
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #2563eb;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --border: #334155;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+    .admin-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    .header { text-align: center; margin-bottom: 24px; }
+    .header h1 { font-size: 1.3rem; font-weight: 800; }
+    .header p { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+
+    .pin-box { margin-bottom: 24px; }
+    .pin-box label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: var(--text-muted); }
+    .pin-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 1.1rem;
+      text-align: center;
+      letter-spacing: 4px;
+      font-weight: 700;
+    }
+    .pin-input:focus { outline: none; border-color: var(--primary); }
+
+    .actions-grid { display: flex; flex-direction: column; gap: 14px; }
+
+    .btn {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s ease, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-desc { font-size: 0.75rem; font-weight: 400; opacity: 0.85; }
+
+    .btn-backup { background: #16a34a; color: white; }
+    .btn-backup:hover { background: #15803d; }
+
+    .btn-clear { background: var(--warning); color: white; }
+    .btn-clear:hover { background: #b45309; }
+
+    .btn-nav { background: #334155; color: white; margin-top: 10px; }
+
+    .status-msg {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      text-align: center;
+      line-height: 1.4;
+      display: none;
+    }
+    .status-ok { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #86efac; }
+    .status-err { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
   </style>
 </head>
 <body>
-  <div class="no-print-bar">
-    <div>
-      <h2 style="font-size:17px;">เครื่องมือพิมพ์ป้ายคล้องคอ (หน้าละ 6 ป้าย)</h2>
-      <p style="font-size:13px; color:#64748b;" id="status-text">กำลังโหลดข้อมูลจาก Google Sheets...</p>
+
+  <div class="admin-card">
+    <div class="header">
+      <div style="font-size: 2rem; margin-bottom: 6px;">⚙️</div>
+      <h1>แอดมินจัดการข้อมูลสแตนด์เชียร์</h1>
+      <p>สำรองและรีเซ็ตสถานะหน้างานผ่านมือถือ</p>
     </div>
-    <button class="btn-print" onclick="window.print()">🖨️ สั่งพิมพ์ป้ายคล้องคอ (Print A4)</button>
+
+    <div class="pin-box">
+      <label for="admin-pin">รหัส PIN แอดมิน (ค่าเริ่มต้นคือ 21022):</label>
+      <input type="password" id="admin-pin" class="pin-input" value="21022" placeholder="••••" maxlength="8">
+    </div>
+
+    <div class="actions-grid">
+      <!-- ปุ่มสำรองข้อมูลและเริ่มวันใหม่ -->
+      <button class="btn btn-backup" id="btn-backup" onclick="executeAdminAction('admin_backup')">
+        <span>📦 สำรองข้อมูลวันนี้ + เริ่มวันใหม่</span>
+        <span class="btn-desc">คัดลอกประวัติเก็บเข้าแท็บใหม่ แล้วล้างสถานะพร้อมเริ่มวันพรุ่งนี้</span>
+      </button>
+
+      <!-- ปุ่มเคลียร์เฉพาะสถานะ -->
+      <button class="btn btn-clear" id="btn-clear" onclick="executeAdminAction('admin_clear')">
+        <span>🔄 เคลียร์เฉพาะสถานะ (เริ่มซ้อมรอบใหม่)</span>
+        <span class="btn-desc">ล้างสถานะมา/ขาดในรอบปัจจุบัน เพื่อซ้อมซ้ำทันที</span>
+      </button>
+
+      <!-- ปุ่มเปิด Dashboard -->
+      <button class="btn btn-nav" onclick="window.location.href='dashboard.html'">
+        <span>📊 เปิดหน้าจอแดชบอร์ดผังแสตนด์ 5x25</span>
+      </button>
+    </div>
+
+    <div id="status-box" class="status-msg"></div>
   </div>
-  <div id="pages-container"></div>
+
   <script>
+    // ใส่ Web App URL ของคุณที่ได้จาก Apps Script
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyYramTqjZn3DzQKtbf2BFfsl8KXVXWVeaSkWJ8katYZEwbEHlnuQMdOsnh2lhAvBwFnQ/exec";
-    async function loadAndGenerateBadges() {
-      const statusText = document.getElementById('status-text');
-      const container = document.getElementById('pages-container');
+
+    async function executeAdminAction(actionType) {
+      const pin = document.getElementById('admin-pin').value.trim();
+      const statusBox = document.getElementById('status-box');
+      const btnBackup = document.getElementById('btn-backup');
+      const btnClear = document.getElementById('btn-clear');
+
+      if (!pin) {
+        showStatus('กรุณากรอกรหัส PIN แอดมิน', false);
+        return;
+      }
+
+      const isBackup = actionType === 'admin_backup';
+      const confirmText = isBackup
+        ? "⚠️ ยืนยันการสำรองข้อมูลวันนี้ และรีเซ็ตแท็บหลักเพื่อเริ่มวันใหม่ใช่หรือไม่?"
+        : "⚠️ ยืนยันการล้างสถานะการเช็คชื่อทั้งหมดเพื่อเริ่มซ้อมรอบใหม่ใช่หรือไม่?";
+
+      if (!confirm(confirmText)) return;
+
+      btnBackup.disabled = true;
+      btnClear.disabled = true;
+      showStatus('กำลังส่งคำสั่งไปยัง Google Sheets...', true);
+
       try {
-        const res = await fetch(GAS_API_URL);
-        const json = await res.json();
-        if (json.status !== 'success' || !json.data || json.data.length === 0) {
-          statusText.textContent = "ไม่พบข้อมูลรายชื่อใน Google Sheets";
-          return;
-        }
-        const students = json.data;
-        statusText.textContent = `โหลดรายชื่อสำเร็จ: ทั้งหมด ${students.length} คน (ประมาณ ${Math.ceil(students.length / 6)} หน้า A4)`;
-        container.innerHTML = "";
-        let currentPage = null;
-        students.forEach((s, index) => {
-          if (index % 6 === 0) {
-            currentPage = document.createElement('div');
-            currentPage.className = 'a4-page';
-            container.appendChild(currentPage);
-          }
-          const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(s.barcodeId)}&size=200`;
-          const card = document.createElement('div');
-          card.className = 'badge-card';
-          card.innerHTML = `
-            <div class="badge-festival">★ STAND CHEER FESTIVAL ★</div>
-            <div class="badge-name">${s.name}</div>
-            <div class="badge-meta">ห้อง ${s.room} | เลขที่ ${s.studentId}</div>
-            <div class="badge-qr"><img src="${qrUrl}" alt="QR Code" loading="lazy" /></div>
-            <div class="badge-seat">แถว ${s.standRow} • ที่นั่ง ${s.standSeat}</div>
-            <div class="badge-code">รหัส: ${s.barcodeId}</div>
-          `;
-          currentPage.appendChild(card);
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: actionType, pin: pin })
         });
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          showStatus('✅ ' + result.message, true);
+        } else {
+          showStatus('❌ ' + (result.message || 'รหัส PIN ไม่ถูกต้องหรือเกิดข้อผิดพลาด'), false);
+        }
       } catch (err) {
-        statusText.textContent = "เชื่อมต่อระบบไม่สำเร็จ: กรุณาตรวจสอบ URL หรือสิทธิ์ของ Web App";
+        showStatus('❌ ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้: ' + err.toString(), false);
+      } finally {
+        btnBackup.disabled = false;
+        btnClear.disabled = false;
       }
     }
-    window.addEventListener('DOMContentLoaded', loadAndGenerateBadges);
+
+    function showStatus(text, isOk) {
+      const box = document.getElementById('status-box');
+      box.className = 'status-msg ' + (isOk ? 'status-ok' : 'status-err');
+      box.textContent = text;
+      box.style.display = 'block';
+    }
   </script>
 </body>
 </html>
